@@ -1,0 +1,26 @@
+name = "aset-kripto"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# Jadwal dalam UTC. Candle harian kripto ditutup 00:00 UTC (07:00 WIB).
+#   00:20 UTC (07:20 WIB) -> ringkasan watchlist + sinyal berubah + paper trading -> Telegram
+#   00:35 / 00:40 / 00:45 -> pemindai bagian 0, 1, 2 (20 koin per bagian)
+#   00:50 UTC (07:50 WIB) -> paper pemindai + daftar potensi naik -> Telegram
+# Jangan digabung jadi "35,40,45 0 * * *": kode membaca menit dari teks cron.
+[triggers]
+crons = ["20 0 * * *", "35 0 * * *", "40 0 * * *", "45 0 * * *", "50 0 * * *"]
+
+[vars]
+WATCHLIST = "BTC-USD,ETH-USD,SOL-USD,BNB-USD,XRP-USD"
+MATA_UANG = "USD"      # atau "IDR" (harga dikonversi kurs USD/IDR terbaru)
+PAPER_BIAYA = "0.002"  # 0,2% per transaksi, sesuaikan dengan biaya exchange Anda
+
+# KV khusus worker ini, terpisah dari worker saham.
+[[kv_namespaces]]
+binding = "PAPER"
+id = "f58b13cf0ef944fa94eb20106c1b598b"  # KV "aset-kripto-PAPER" (sudah dibuat)
+
+# Rahasia (jangan ditulis di file ini):
+#   npx wrangler secret put ADMIN_KEY
+#   npx wrangler secret put TELEGRAM_TOKEN
+#   npx wrangler secret put TELEGRAM_CHAT_ID
